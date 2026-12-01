@@ -4,8 +4,8 @@ go 1.26.0
 
 require (
 	github.com/cockroachdb/errors v1.11.3
-	github.com/confighub/sdk/configkit/k8skit v0.11.15
-	github.com/confighub/sdk/core v0.11.15
+	github.com/confighub/sdk/configkit/k8skit v0.11.24
+	github.com/confighub/sdk/core v0.11.24
 	github.com/stretchr/testify v1.11.1
 )
 

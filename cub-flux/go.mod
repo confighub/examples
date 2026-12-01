@@ -3,7 +3,7 @@ module github.com/confighub/examples/cub-flux
 go 1.26.0
 
 require (
-	github.com/confighub/sdk/core v0.11.15
+	github.com/confighub/sdk/core v0.11.24
 	github.com/confighub/sveltos-confighub v0.5.2-0.20260928111757-b806aff549de
 	github.com/spf13/cobra v1.10.2
 	gopkg.in/yaml.v3 v3.0.1
