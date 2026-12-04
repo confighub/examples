@@ -16,7 +16,10 @@ fi
 load_state
 
 echo "==> Deleting spaces for ExampleChain=${PREFIX}"
-cub space delete --where "Labels.ExampleChain = '${PREFIX}'" --recursive
+# --recursive-force, because a Release puts the Released delete gate on each Unit it deploys,
+# which --recursive would stop at. These Spaces are the example's own; what live mode deployed
+# from them stays on the cluster until you remove it there.
+cub space delete --where "Labels.ExampleChain = '${PREFIX}'" --recursive-force
 rm -rf "${STATE_DIR}"
 
 echo "Cleaned up global-app-layer realistic-app chain for prefix ${PREFIX}."

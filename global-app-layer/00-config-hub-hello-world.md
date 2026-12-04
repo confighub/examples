@@ -94,8 +94,19 @@ In the ConfigHub GUI:
 
 ## Cleanup
 
+If you published to a target, take the backend off the cluster first: empty the unit and publish
+again, so the operator removes what the earlier release deployed. A release puts a `Released`
+delete gate on each unit it deploys, and the release that bundles the unit empty takes it off.
+
 ```bash
-cub space delete "${SPACE}"
+cub unit update --space "${SPACE}" hello-backend --empty
+cub release publish "${SPACE}"
+```
+
+Then delete the space with what it holds:
+
+```bash
+cub space delete "${SPACE}" --recursive
 ```
 
 ## How This Connects to the Layered Examples

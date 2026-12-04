@@ -14,11 +14,12 @@ import (
 // v0.5.1, and on v0.6.2 it deleted nothing at all: Attestations are a kind of
 // content it did not know to remove, so every Space stayed.
 //
-// `cub space delete --recursive --detach` does the whole job in one call and
-// cannot fall behind a new entity type the way a hand-written order does.
-// --recursive removes the Space's contents; --detach clears the references
-// other entities hold to it, which is what the Space and its release Target
-// each holding the other needed. Measured on v0.6.2: seven Spaces, seven calls,
+// `cub space delete --recursive-force --detach` does the whole job in one call
+// and cannot fall behind a new entity type the way a hand-written order does.
+// --recursive-force removes the Space's contents, past the Released delete gate
+// a Release puts on each Unit it deploys; --detach clears the references other
+// entities hold to it, which is what the Space and its release Target each
+// holding the other needed. Measured on v0.6.2: seven Spaces, seven calls,
 // all gone.
 //
 // This undoes onboarding, not a handover. Once handover.sh has repointed a
@@ -118,23 +119,26 @@ func CleanupScript(p *Plan, prefix string) string {
 	add("fi")
 	add("")
 
-	// One call per Space. --recursive takes the Space's contents with it, so a
+	// One call per Space. --recursive-force takes the Space's contents with it, so a
 	// new kind of content needs no new step here; --detach clears references
 	// held from outside, which is what a Space and its release Target each
 	// holding the other needs.
 	add(`step "2/3 Delete each Space with everything in it"`)
-	add("# --recursive stops at a delete gate. If one blocks a Space, read what it")
-	add("# guards before reaching for --recursive-force.")
+	add("# --recursive-force, because a Release puts the Released delete gate on each")
+	add("# Unit it deploys, which holds the Unit until a Release has removed what it")
+	add("# deployed. Nothing reads these Spaces any more, as checked above, so that")
+	add("# gate has done its job. --recursive-force passes every other delete gate in")
+	add("# them too, so look at any you set yourself before running this.")
 	skipMissing := map[string]bool{}
 	for _, m := range maybe {
 		skipMissing[m] = true
 	}
 	for _, s := range spaces {
 		if skipMissing[s] {
-			add(`cub space get %s >/dev/null 2>&1 && { cub space delete %s --recursive --detach --quiet 2>&1 | grep -v '^$' || true; }`, s, s)
+			add(`cub space get %s >/dev/null 2>&1 && { cub space delete %s --recursive-force --detach --quiet 2>&1 | grep -v '^$' || true; }`, s, s)
 			continue
 		}
-		add(`cub space delete %s --recursive --detach --quiet 2>&1 | grep -v '^$' || true`, s)
+		add(`cub space delete %s --recursive-force --detach --quiet 2>&1 | grep -v '^$' || true`, s)
 	}
 	add("")
 
@@ -168,7 +172,7 @@ func CleanupScript(p *Plan, prefix string) string {
 	add("else")
 	add(`  echo`)
 	add(`  echo "$rest Space(s) remain. Ask ConfigHub what still blocks each one:"`)
-	add(`  echo "  cub space delete <space> --recursive     # the message names the blocker"`)
+	add(`  echo "  cub space delete <space> --recursive-force     # the message names the blocker"`)
 	add("fi")
 	return strings.Join(L, "\n") + "\n"
 }

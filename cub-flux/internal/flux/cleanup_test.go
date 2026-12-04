@@ -67,7 +67,7 @@ func TestFluxCleanupDeletesSpacesAndTheCredential(t *testing.T) {
 	for _, want := range []string{
 		"kubectl --context ctx-dev get ocirepositories -A",
 		"kubectl --context ctx-prod get ocirepositories -A",
-		"cub space delete flux-targets --recursive --detach",
+		"cub space delete flux-targets --recursive-force --detach",
 		"cub serviceaccount delete flux-delivery",
 		"kubectl --context ctx-dev -n flux-system delete secret confighub-flux-targets --ignore-not-found",
 		"kubectl --context ctx-prod -n flux-system delete secret confighub-flux-targets --ignore-not-found",
