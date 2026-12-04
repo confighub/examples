@@ -224,7 +224,9 @@ Afterwards ConfigHub holds a complete parallel copy that nothing reads, and
 `cleanup.sh` takes it all back out. It is a script rather than a line in this
 guide because the order is not guessable: a variant's Release points at a Tag in
 its base Space, so the variants have to go before the bases they were promoted
-from. Each Space then goes in one `cub space delete --recursive --detach`.
+from. Each Space then goes in one `cub space delete --recursive-force --detach`:
+a Release puts the `Released` delete gate on each Unit it deploys, and once
+nothing reads these Spaces that gate has nothing left to hold.
 
 **Handover** (steps 4–6) changes which source feeds your clusters, and it is not
 undone by deleting Spaces — put each Application's source back to Git first,

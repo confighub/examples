@@ -221,7 +221,9 @@ and `cleanup.sh` takes it all back out. It is a script rather than a line in
 this guide because the order is not guessable: a variant's Release points at a
 Tag in its base Space, so the variants have to go before the bases they were
 promoted from. Each Space then goes in one
-`cub space delete --recursive --detach`, which takes its contents with it.
+`cub space delete --recursive-force --detach`, which takes its contents with it,
+past the `Released` delete gate a Release puts on each Unit it deploys: once
+nothing reads these Spaces, that gate has nothing left to hold.
 
 **Handover and join** (step 4) change which source feeds a cluster. Neither is
 undone by deleting Spaces: a layer whose Space is gone has no source at all,

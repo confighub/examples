@@ -80,8 +80,8 @@ func TestArgoCleanupDeletesSpacesAndTheCredential(t *testing.T) {
 		t.Fatalf("%v\n%s", err, out)
 	}
 	for _, want := range []string{
-		"cub space delete argo-apptique-apps-children --recursive --detach",
-		"cub space delete argo-targets --recursive --detach",
+		"cub space delete argo-apptique-apps-children --recursive-force --detach",
+		"cub space delete argo-targets --recursive-force --detach",
 		"kubectl --context ctx-a -n argocd delete secret confighub-argo-targets --ignore-not-found",
 	} {
 		if !strings.Contains(log, want) {
