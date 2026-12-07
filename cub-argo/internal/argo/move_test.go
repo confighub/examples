@@ -130,7 +130,7 @@ func TestMoveDeliversOneStage(t *testing.T) {
 	if !strings.Contains(r.out, "dev-1-apptique reads argo-apptique-dev-1 at sha256:x (Synced/Healthy, UID unchanged)") {
 		t.Errorf("should confirm each arrived:\n%s", r.out)
 	}
-	if !strings.Contains(r.out, "cub unit update --space argo-storefront-children argo-apptique-dev-1 --empty && cub release publish argo-storefront-children && cub unit delete --space argo-storefront-children argo-apptique-dev-1") ||
+	if !strings.Contains(r.out, "cub unit update --space argo-storefront-children argo-apptique-dev-1 --empty --change-desc 'Give dev-1-apptique back to Git' && cub release publish argo-storefront-children && cub unit delete --space argo-storefront-children argo-apptique-dev-1") ||
 		!strings.Contains(r.out, `patch application dev-1-apptique --type json -p '[{"op":"replace","path":"/spec/source","value":{"kustomize":{"version":"v5"},"path":"gitops/argo/x","repoURL":"https://github.com/confighub/examples"`) {
 		t.Errorf("should end with the way back, Unit first:\n%s", r.out)
 	}

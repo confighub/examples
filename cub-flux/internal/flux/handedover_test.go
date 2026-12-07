@@ -235,7 +235,7 @@ func TestTargetNamesTheLayersSpaceTheRootReads(t *testing.T) {
 	if a := strings.Index(s, `"confighub.com/flux-layers-space":`); a < step5 {
 		t.Errorf("the Target is annotated before step 5 makes the layers Space")
 	}
-	if !strings.Contains(s, " $no_flux_layer --allow-exists") {
+	if !strings.Contains(s, " $no_flux_layer --change-desc ") {
 		t.Errorf("apply.sh makes the layer Units itself, so variant create must be told not to")
 	}
 }

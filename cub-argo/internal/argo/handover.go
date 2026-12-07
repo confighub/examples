@@ -389,7 +389,7 @@ func HandoverScript(p *Plan, prefix, repoRel string) string {
 			add(`echo "is defined, then let it flow down:"`)
 			add(`echo "  cub unit data --space %s %s > %s.yaml"`, ownedBy[s.Parent], unitOf[s.Parent], unitOf[s.Parent])
 			add(`echo "  # set spec.source.repoURL to oci://${addr}/space/%s, path '.', targetRevision latest"`, s.Space)
-			add(`echo "  cub unit update --space %s %s %s.yaml"`, ownedBy[s.Parent], unitOf[s.Parent], unitOf[s.Parent])
+			add(`echo "  cub unit update --space %s %s %s.yaml --change-desc 'Read %s from ConfigHub'"`, ownedBy[s.Parent], unitOf[s.Parent], unitOf[s.Parent], s.Space)
 			add(`echo "  cub release publish %s"`, ownedBy[s.Parent])
 			add(`echo "That is a reviewed change, which is the point of it being a Unit."`)
 			step++
@@ -540,7 +540,7 @@ func HandoverScript(p *Plan, prefix, repoRel string) string {
 				add("echo %s", q("  #   create-only never deletes, and one that still generates takes each"))
 				add("echo %s", q("  #   Application back once it stands alone (measured on Argo CD v3.5.3)"))
 				add("echo %s", q(fmt.Sprintf("  #   and annotate it %s: \"retired at handover; see cleanup.sh\"", retiredAnnotation)))
-				add("echo %s", q(fmt.Sprintf("  cub unit update --space %s %s %s.yaml", home.Space, home.Unit, home.Unit)))
+				add("echo %s", q(fmt.Sprintf("  cub unit update --space %s %s %s.yaml --change-desc 'Retire %s at handover'", home.Space, home.Unit, home.Unit, c.Source)))
 				add("echo %s", q(fmt.Sprintf("  cub release publish %s", home.Space)))
 				add("echo %s", q("  # then wait for the parent to sync it down before patching anything:"))
 				show(fmt.Sprintf("get applicationset %s -o jsonpath='{.spec.syncPolicy.applicationsSync}'", c.Source))

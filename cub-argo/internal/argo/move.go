@@ -107,7 +107,7 @@ func MoveScript(p *Plan, prefix string) string {
 	add(`  local app space home uid url path rev`)
 	add(`  while IFS='|' read -r app space home uid url path rev; do`)
 	add(`    case " $moved " in *" $app "*) ;; *) [ "${1:-}" = all ] || continue ;; esac`)
-	add(`    echo "  cub unit update --space $home $space --empty && cub release publish $home && cub unit delete --space $home $space"`)
+	add(`    echo "  cub unit update --space $home $space --empty --change-desc 'Give $app back to Git' && cub release publish $home && cub unit delete --space $home $space"`)
 	add(`    if [ "$uid" = new ]; then`)
 	add(`      echo "  # $app was made here for a cluster that joined later; there is no source to go back to."`)
 	add(`      echo "  # Deleting it removes what it deployed, if it carries the resources finalizer:"`)
