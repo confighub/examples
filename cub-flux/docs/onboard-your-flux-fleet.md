@@ -593,7 +593,7 @@ that works: the script waits, then fails and shows what the new pod said.
 `kubectl -n flux-system logs deploy/fluxbot` shows each pass. The script prints
 how to take it out again: one `kubectl delete`, and the grant.
 
-It is a step of its own on purpose, as `cub argo`'s `argobot.sh` is: the
+It is a step of its own on purpose, as `cub argo`'s `k8sbot.sh` is: the
 handover moves where Flux reads from and installs nothing, and a pod holding a ConfigHub
 credential is a separate thing to agree to. Without it, run `cub flux status
 --watch` yourself; both record the same thing for each layer, and a reading

@@ -17,8 +17,8 @@ The commands and scripts, in order; the first two change nothing:
 | `check` | compares what Argo owns on the cluster with what ConfigHub holds; `handover.sh` runs it before it moves anything | no (`--record` writes a LiveCheck to ConfigHub) |
 | `handover.sh` | repoints `root` at ConfigHub, prints the reviewed edit for each app of apps, and checks every Application's release against the cluster before any workload's source moves | yes, this is the step that moves it |
 | `move-applications.sh` | makes each Application that an ApplicationSet generated a Unit reading its own Space, one stage at a time | yes, through the parent that syncs it |
-| `argobot.sh` | runs argobot beside Argo CD: live status is recorded on each release, and each published release lands at once | yes, it installs argobot |
-| `status` | without argobot: records what each handed-over Application synced as live status on the release it synced, once or with `--watch` | only with `--hard-refresh`, which asks Argo to read a new release |
+| `k8sbot.sh` | runs k8sbot beside Argo CD: live status is recorded on each release, and each published release lands at once | yes, it installs k8sbot |
+| `status` | without k8sbot: records what each handed-over Application synced as live status on the release it synced, once or with `--watch` | only with `--hard-refresh`, which asks Argo to read a new release |
 | `cleanup.sh` | the way back out of ConfigHub, once each source is back on Git | no |
 
 **Start with the guide: [Onboard your Argo CD estate](docs/onboard-your-argo-estate.md).**
@@ -26,7 +26,7 @@ The commands and scripts, in order; the first two change nothing:
 ## Install
 
 ```bash
-cub plugin install confighub/examples@cub-argo-v0.4.2 --name argo
+cub plugin install confighub/examples@cub-argo-v0.5.0 --name argo
 cub plugin list                  # argo should be listed, status ok
 cub argo plan <the repository your Argo CD syncs, or a kubectl export>
 ```
@@ -35,7 +35,7 @@ cub argo plan <the repository your Argo CD syncs, or a kubectl export>
 command on your own estate. Already on an earlier release?
 
 ```bash
-cub plugin upgrade argo@cub-argo-v0.4.2
+cub plugin upgrade argo@cub-argo-v0.5.0
 ```
 
 Needs `cub` v0.7.0 or newer; live status needs ConfigHub v0.8.2 or newer.
@@ -140,8 +140,8 @@ jsonnet. It does not render Kustomize or Helm; for that, use the
 
 ## After the handover: live status
 
-argobot.sh is the first route: it reports live status and lands each release.
-Where argobot is not running, keep this running beside the cluster instead:
+k8sbot.sh is the first route: it reports live status and lands each release.
+Where k8sbot is not running, keep this running beside the cluster instead:
 
 ```bash
 cub argo status ../gitops/argo/expert-app-of-apps --stage-label rollout-phase \

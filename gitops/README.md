@@ -35,7 +35,7 @@ onto ConfigHub, use the plugin for your controller:
 
 | You run | Install | Guide |
 | --- | --- | --- |
-| Argo CD | `cub plugin install confighub/examples@cub-argo-v0.4.2 --name argo` | [Onboard your Argo CD estate](../cub-argo/docs/onboard-your-argo-estate.md) |
+| Argo CD | `cub plugin install confighub/examples@cub-argo-v0.5.0 --name argo` | [Onboard your Argo CD estate](../cub-argo/docs/onboard-your-argo-estate.md) |
 | Flux | `cub plugin install confighub/examples@cub-flux-v0.5.2 --name flux` | [Onboard your Flux fleet](../cub-flux/docs/onboard-your-flux-fleet.md) |
 
 Both need `cub` v0.7.0 or newer, and ConfigHub v0.8.2 or newer for live status.

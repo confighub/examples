@@ -62,7 +62,7 @@ func newRoot() *cobra.Command {
           ConfigHub and touches no cluster; handover.sh, which repoints each
           Application's source at ConfigHub, top down; move-applications.sh,
           which makes each generated Application a Unit reading its own Space,
-          one stage at a time; argobot.sh, which runs argobot beside Argo CD;
+          one stage at a time; k8sbot.sh, which runs k8sbot beside Argo CD;
           and cleanup.sh, the way back. Nothing runs until you run them.
 
   check   compares what Argo CD owns on the cluster with what ConfigHub holds,
@@ -70,7 +70,7 @@ func newRoot() *cobra.Command {
           nothing unless --record.
 
   status  reports what each handed-over Application synced as ConfigHub live
-          status, once or with --watch: the route without argobot, so
+          status, once or with --watch: the route without k8sbot, so
           ConfigHub's Healthy gate and its change orders can read it.`,
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -120,7 +120,7 @@ func newRoot() *cobra.Command {
 	var applyStages, out string
 	apply := &cobra.Command{
 		Use:   "apply <dir|input.yaml|-> [more inputs] --out <dir>",
-		Short: "Write the plan's files and the apply, handover, move-applications, argobot and cleanup scripts; runs nothing",
+		Short: "Write the plan's files and the apply, handover, move-applications, k8sbot and cleanup scripts; runs nothing",
 		Args:  cobra.MinimumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
 			if out == "" {
@@ -359,7 +359,7 @@ thing, to ConfigHub: each verdict as a LiveCheck attestation.`,
 
 For each Application that reads its ConfigHub Space, it reads the Application
 and records its live status on the Release it synced: what ConfigHub's Healthy
-gate, its change orders and its UI read. argobot does the same where it runs;
+gate, its change orders and its UI read. k8sbot does the same where it runs;
 this is for an estate that runs none. It needs ConfigHub v0.8.2 or newer, which
 is where live status moved from the Space onto the Release.
 
@@ -374,7 +374,7 @@ each variant, and each app of apps whose children moved into a control Space.
 An Application still reading Git is not reported. A read that fails writes
 nothing. It writes only when a reading changes, or when the one the Release
 holds is older than --refresh, which shows the reporter is alive. A reading
-another reporter (argobot) wrote is left alone while it is fresher than
+another reporter (k8sbot) wrote is left alone while it is fresher than
 --refresh or says the same. A passing reading of its own on the newest release
 is withdrawn when Argo CD now reports another release, or none. Recording takes Edit on the Release: your own, or EditChildren on
 its Target.
@@ -382,7 +382,7 @@ its Target.
 It writes as the cub user it runs as.
 
 Argo CD caches the digest it resolved for "latest", so a newly published
-release is not read on its own; argobot asks for a hard refresh on every
+release is not read on its own; k8sbot asks for a hard refresh on every
 publish. With --hard-refresh this does the same: when an Application has
 synced an older release than the newest published one, it annotates it
 argocd.argoproj.io/refresh=hard, once per release. That is the one change it
@@ -463,7 +463,7 @@ makes on a cluster.`,
 	status.Flags().DurationVar(&stInterval, "interval", 30*time.Second, "how often to report, with --watch")
 	status.Flags().DurationVar(&stRefresh, "refresh", 10*time.Minute, "write an unchanged reading again once the one ConfigHub holds is this old")
 	status.Flags().BoolVar(&stDry, "dry-run", false, "show what would be written, and write nothing")
-	status.Flags().BoolVar(&stHard, "hard-refresh", false, "ask Argo CD to read a newly published release it has not synced, as argobot does (annotates the Application)")
+	status.Flags().BoolVar(&stHard, "hard-refresh", false, "ask Argo CD to read a newly published release it has not synced, as k8sbot does (annotates the Application)")
 	status.Flags().BoolVar(&stJSON, "json", false, "print what was read and done as JSON")
 
 	versionCmd := &cobra.Command{

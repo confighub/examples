@@ -126,7 +126,7 @@ repoint() {
   moved="$moved $1"
   # Argo caches the digest it resolved for a tag, so a repoint alone can
   # leave it serving the release it read before. A hard refresh re-resolves
-  # the tag, and is what argobot issues on every release.published.
+  # the tag, and is what k8sbot issues on every release.published.
   k -n "$ns" annotate application "$1" argocd.argoproj.io/refresh=hard --overwrite
   # Not --for=Synced. A parent reports OutOfSync while any child still
   # differs, and during a handover its children are exactly what is being
@@ -465,9 +465,9 @@ echo 'reach the cluster on its own. Argo caches the digest it resolved for the t
 echo 'was still serving the previous release 90 seconds later. A hard refresh re-resolves'
 echo 'the tag to a digest and the release lands:'
 printf '  kubectl --context %s -n %s %s\n' "$ctx" "$ns" "$(printf '%s' 'annotate application <name> argocd.argoproj.io/refresh=hard --overwrite' | sed "s|<gateway>|${addr:-<gateway>}|")"
-echo 'argobot does this for you: argobot.sh runs it beside Argo CD as the Targets'\'' service account,'
+echo 'k8sbot does this for you: k8sbot.sh runs it beside Argo CD as the Targets'\'' service account,'
 echo 'so it refreshes each Application reading a Space when that Space publishes, and records'
-echo 'each Application'\''s live status on the release it synced. Without argobot, keep this running'
+echo 'each Application'\''s live status on the release it synced. Without k8sbot, keep this running'
 echo 'beside the cluster instead: it asks for that refresh once per release, and records the'
 echo 'same live status, which is what the Healthy gate and change orders read:'
 echo "  cub argo status <what you planned, with the same flags> --prefix argo --kube-context $ctx --watch --hard-refresh"

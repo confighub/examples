@@ -27,6 +27,7 @@ func runArgoCleanup(t *testing.T, apps string, env ...string) (out, log string, 
 echo "kubectl $*" >> "$STUB_LOG"
 case " $* " in
   *" get applications "*) printf '%b' "$APPS" ;;
+  *" -n k8sbot get deployment k8sbot "*) echo "${K8SBOT_CHANNEL:-}" ;;
 esac
 exit 0
 `,
@@ -87,6 +88,36 @@ func TestArgoCleanupDeletesSpacesAndTheCredential(t *testing.T) {
 		if !strings.Contains(log, want) {
 			t.Errorf("want %q in:\n%s", want, log)
 		}
+	}
+}
+
+// k8sbot.sh's k8sbot signs in as the service account cleanup deletes, so it
+// goes too; a k8sbot on another Channel, as `cub cluster attach` installs, stays.
+func TestArgoCleanupRemovesOnlyThisEstatesK8sbot(t *testing.T) {
+	gone := []string{
+		"kubectl --context ctx-a delete namespace k8sbot --ignore-not-found",
+		"kubectl --context ctx-a -n argocd delete role,rolebinding k8sbot-argocd --ignore-not-found",
+		"kubectl --context ctx-a delete clusterrole,clusterrolebinding k8sbot-read --ignore-not-found",
+		"kubectl --context ctx-a -n kube-system delete role,rolebinding k8sbot-read --ignore-not-found",
+	}
+	out, log, err := runArgoCleanup(t, `apptique-apps https://github.com/confighub/examples.git\n`, "ARGOCD_CONTEXT=ctx-a", "K8SBOT_CHANNEL=argo-targets/k8sbot")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	for _, want := range gone {
+		if !strings.Contains(log, want) {
+			t.Errorf("want %q in:\n%s", want, log)
+		}
+	}
+	out, log, err = runArgoCleanup(t, `apptique-apps https://github.com/confighub/examples.git\n`, "ARGOCD_CONTEXT=ctx-a", "K8SBOT_CHANNEL=cluster-dev/k8sbot")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	if strings.Contains(log, "k8sbot-read") || strings.Contains(log, "delete namespace k8sbot") {
+		t.Errorf("another k8sbot stays:\n%s", log)
+	}
+	if !strings.Contains(out, "it is not this estate's, so it stays") {
+		t.Errorf("it says why:\n%s", out)
 	}
 }
 
