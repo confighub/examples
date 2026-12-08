@@ -36,7 +36,7 @@ What changed:
   `cub space delete --recursive-force`. That passes every delete gate in them,
   including any you set yourself; the script says so.
 - The guide calls Argo CD's reporter k8sbot, its name in ConfigHub now.
-- The ConfigHub SDK it is built with moves to v0.11.24.
+- The ConfigHub SDK it is built with moves to v0.11.33.
 
 ## 0.5.1, 2026-10-26
 

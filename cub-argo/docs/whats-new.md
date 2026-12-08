@@ -39,7 +39,7 @@ What changed:
   way to remove a retired ApplicationSet, now print
   `cub unit update --empty`, then `cub release publish`, then
   `cub unit delete`, the order v0.11.27 needs.
-- The ConfigHub SDK it is built with moves to v0.11.24.
+- The ConfigHub SDK it is built with moves to v0.11.33.
 
 ## 0.4.1, 2026-10-26
 
