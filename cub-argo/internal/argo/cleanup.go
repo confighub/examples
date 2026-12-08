@@ -159,8 +159,8 @@ func CleanupScript(p *Plan, prefix string) string {
 				add(`echo "  kubectl $ctxflag -n argocd patch application %s --type json -p '[{\"op\":\"remove\",\"path\":\"/metadata/ownerReferences\"}]'"`, a)
 			}
 			add(`echo "  # only then, and remove it from %s in ConfigHub too:"`, r.space)
-			add(`echo "  cub unit update --space %s %s --empty && cub release publish %s && cub unit delete --space %s %s"`,
-				r.space, r.unit, r.space, r.space, r.unit)
+			add(`echo "  cub unit update --space %s %s --empty --change-desc 'Retire %s' && cub release publish %s && cub unit delete --space %s %s"`,
+				r.space, r.unit, r.name, r.space, r.space, r.unit)
 			add(`echo`)
 		}
 	}

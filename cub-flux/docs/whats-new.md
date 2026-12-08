@@ -3,6 +3,41 @@
 Each release is tagged `cub-flux-v<version>` in confighub/examples and installs
 with `cub plugin install confighub/examples@cub-flux-v<version> --name flux`.
 
+## 0.5.2, 2026-12-07
+
+**Upgrade now if you use hub.confighub.com, or any ConfigHub from v0.10 on.**
+On those, the `apply.sh` that 0.5.1 writes stops at its first
+`cub unit create` with `unknown flag: --target`: ConfigHub v0.10 took
+`--target` off Units. 0.5.2 also lets an agent run the scripts, and its
+cleanup gets past the delete gate ConfigHub v0.11.27 puts on released Units.
+
+```bash
+cub plugin upgrade flux@cub-flux-v0.5.2
+cub flux apply <your inputs> --out <dir>
+```
+
+Then run the scripts you use from `<dir>` as before. 0.5.2 is written for
+ConfigHub v0.11.27 or later; hub.confighub.com runs v0.11.33.
+
+What changed:
+
+- **Units take their Space's release Target.** ConfigHub v0.10 made a Unit's
+  Target read-only: a Unit is released to its Space's release Target. The
+  scripts set that on each Space and no longer pass `--target` to
+  `cub unit create`.
+- **Agents can run the scripts.** From ConfigHub v0.11.31, with
+  `CONFIGHUB_AGENT` set, `cub` refuses a write that does not say why it is
+  made. Every write in the scripts now gives `--change-desc`: the variants,
+  the clones and each layer's Unit. A test checks each generated script
+  against the commands `cub` requires it for.
+- **Cleanup gets past the Released gate.** From ConfigHub v0.11.27, a Release
+  puts a delete gate on each Unit it deploys. `cleanup.sh` checks that nothing
+  on a cluster reads its Spaces, as before, then deletes them with
+  `cub space delete --recursive-force`. That passes every delete gate in them,
+  including any you set yourself; the script says so.
+- The guide calls Argo CD's reporter k8sbot, its name in ConfigHub now.
+- The ConfigHub SDK it is built with moves to v0.11.33.
+
 ## 0.5.1, 2026-10-26
 
 **Upgrade if you handed clusters over, or joined them, with 0.5.0.** 0.5.0 had

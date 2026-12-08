@@ -265,7 +265,7 @@ echo "Patching it here would be undone on the next reconcile. Change it where it
 echo "is defined, then let it flow down:"
 echo "  cub unit data --space argo-root-children storefront-app-of-apps > storefront-app-of-apps.yaml"
 echo "  # set spec.source.repoURL to oci://${addr}/space/argo-storefront-children, path '.', targetRevision latest"
-echo "  cub unit update --space argo-root-children storefront-app-of-apps storefront-app-of-apps.yaml"
+echo "  cub unit update --space argo-root-children storefront-app-of-apps storefront-app-of-apps.yaml --change-desc 'Read argo-storefront-children from ConfigHub'"
 echo "  cub release publish argo-root-children"
 echo "That is a reviewed change, which is the point of it being a Unit."
 step "4/5 Prove nothing on the clusters would change"
@@ -389,7 +389,7 @@ echo '  #   and spec.generators: [{list: {elements: []}}], so it generates nothi
 echo '  #   create-only never deletes, and one that still generates takes each'
 echo '  #   Application back once it stands alone (measured on Argo CD v3.5.3)'
 echo '  #   and annotate it argo.confighub.com/retired: "retired at handover; see cleanup.sh"'
-echo '  cub unit update --space argo-storefront-children apptique apptique.yaml'
+echo '  cub unit update --space argo-storefront-children apptique apptique.yaml --change-desc '\''Retire apptique at handover'\'''
 echo '  cub release publish argo-storefront-children'
 echo '  # then wait for the parent to sync it down before patching anything:'
 printf '  kubectl --context %s -n %s %s\n' "$ctx" "$ns" "$(printf '%s' 'get applicationset apptique -o jsonpath='\''{.spec.syncPolicy.applicationsSync}'\''' | sed "s|<gateway>|${addr:-<gateway>}|")"
@@ -411,7 +411,7 @@ echo '  #   and spec.generators: [{list: {elements: []}}], so it generates nothi
 echo '  #   create-only never deletes, and one that still generates takes each'
 echo '  #   Application back once it stands alone (measured on Argo CD v3.5.3)'
 echo '  #   and annotate it argo.confighub.com/retired: "retired at handover; see cleanup.sh"'
-echo '  cub unit update --space argo-storefront-children checkout-cache checkout-cache.yaml'
+echo '  cub unit update --space argo-storefront-children checkout-cache checkout-cache.yaml --change-desc '\''Retire checkout-cache at handover'\'''
 echo '  cub release publish argo-storefront-children'
 echo '  # then wait for the parent to sync it down before patching anything:'
 printf '  kubectl --context %s -n %s %s\n' "$ctx" "$ns" "$(printf '%s' 'get applicationset checkout-cache -o jsonpath='\''{.spec.syncPolicy.applicationsSync}'\''' | sed "s|<gateway>|${addr:-<gateway>}|")"
@@ -433,7 +433,7 @@ echo '  #   and spec.generators: [{list: {elements: []}}], so it generates nothi
 echo '  #   create-only never deletes, and one that still generates takes each'
 echo '  #   Application back once it stands alone (measured on Argo CD v3.5.3)'
 echo '  #   and annotate it argo.confighub.com/retired: "retired at handover; see cleanup.sh"'
-echo '  cub unit update --space argo-root-children platform-addons-appset platform-addons-appset.yaml'
+echo '  cub unit update --space argo-root-children platform-addons-appset platform-addons-appset.yaml --change-desc '\''Retire platform-addons at handover'\'''
 echo '  cub release publish argo-root-children'
 echo '  # then wait for the parent to sync it down before patching anything:'
 printf '  kubectl --context %s -n %s %s\n' "$ctx" "$ns" "$(printf '%s' 'get applicationset platform-addons -o jsonpath='\''{.spec.syncPolicy.applicationsSync}'\''' | sed "s|<gateway>|${addr:-<gateway>}|")"

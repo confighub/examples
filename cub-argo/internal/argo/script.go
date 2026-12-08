@@ -240,7 +240,7 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 	add("# a change made on the base still reaches it.")
 	add("has_unit() {")
 	add(`  cub unit get --space "$1" "$2" >/dev/null 2>&1 && return 0`)
-	add(`  cub unit create --space "$1" "$2" --upstream-space "$3" --upstream-unit "$2" --quiet`)
+	add(`  cub unit create --space "$1" "$2" --upstream-space "$3" --upstream-unit "$2" --change-desc "Clone $2 from $3" --quiet`)
 	add("}")
 	add("render() {")
 	add(`  mkdir -p render`)
@@ -381,8 +381,8 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 		for _, st := range c.Stages {
 			for _, v := range st.Variants {
 				add("if handed_over && released %s; then echo %s; else", v.Space, q("  "+v.Space+" is released and handed over: ConfigHub holds it, so it is left as it is"))
-				add("  cub variant create %s %s --stage %s --space-pattern template:%s --target %s/%s --space-label Role=deployment --space-label Cluster=%s $no_argo_app --allow-exists --quiet",
-					v.Cluster, c.Base, st.Name, v.Space, targets, v.Cluster, v.Cluster)
+				add("  cub variant create %s %s --stage %s --space-pattern template:%s --target %s/%s --space-label Role=deployment --space-label Cluster=%s $no_argo_app --change-desc %s --allow-exists --quiet",
+					v.Cluster, c.Base, st.Name, v.Space, targets, v.Cluster, v.Cluster, q(fmt.Sprintf("The %s variant of %s", v.Cluster, c.Base)))
 				if v.Path != "" && v.Path != "(multi-source)" {
 					add("  render %s %s%s", q(v.Path), q(v.Space), v.recurseArg())
 					add("  has_unit %s %s %s", v.Space, c.Name, c.Base)

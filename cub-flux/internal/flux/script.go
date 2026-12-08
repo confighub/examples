@@ -211,7 +211,7 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 	add("# a change made on the base still reaches it.")
 	add("has_unit() {")
 	add(`  cub unit get --space "$1" "$2" >/dev/null 2>&1 && return 0`)
-	add(`  cub unit create --space "$1" "$2" --upstream-space "$3" --upstream-unit "$2" --quiet`)
+	add(`  cub unit create --space "$1" "$2" --upstream-space "$3" --upstream-unit "$2" --change-desc "Clone $2 from $3" --quiet`)
 	add("}")
 	add("render() {")
 	add("  mkdir -p render")
@@ -319,8 +319,8 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 	for _, c := range p.Components {
 		for _, st := range c.Stages {
 			for _, v := range st.Variants {
-				add("cub variant create %s %s --stage %s --space-pattern template:%s --target %s/%s --space-label Role=deployment --space-label Cluster=%s $no_flux_layer --allow-exists --quiet",
-					v.Cluster, c.Base, st.Name, v.Space, targets, v.Cluster, v.Cluster)
+				add("cub variant create %s %s --stage %s --space-pattern template:%s --target %s/%s --space-label Role=deployment --space-label Cluster=%s $no_flux_layer --change-desc %s --allow-exists --quiet",
+					v.Cluster, c.Base, st.Name, v.Space, targets, v.Cluster, v.Cluster, q(fmt.Sprintf("The %s variant of %s", v.Cluster, c.Base)))
 				add("render %s %s", q(v.Path), q(v.Space))
 				add("has_unit %s %s %s", v.Space, c.Name, c.Base)
 				add("cub unit update --space %s %s render/%s.yaml --change-desc %s --quiet",
@@ -396,8 +396,8 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 	raw(`  # layer_unit <space> <unit> <file>`)
 	raw(`  layer_unit() {`)
 	raw(`    sed -e "s|` + gatewayMarker + `|$CONFIGHUB_OCI|" -e "s|` + insecureMarker + `|$insecure|" "$3" > "render/$1-$2.yaml"`)
-	raw(`    cub unit create --space "$1" "$2" "render/$1-$2.yaml" --allow-exists --quiet`)
-	raw(`    cub unit update --space "$1" "$2" "render/$1-$2.yaml" --quiet`)
+	raw(`    cub unit create --space "$1" "$2" "render/$1-$2.yaml" --change-desc "Flux layer $2 for $1" --allow-exists --quiet`)
+	raw(`    cub unit update --space "$1" "$2" "render/$1-$2.yaml" --change-desc "Flux layer $2 for $1" --quiet`)
 	raw(`  }`)
 	raw(`  # A release with nothing new is refused, which here means it is current.`)
 	raw(`  all_released() { local s; for s in "$@"; do released "$s" || return 1; done; }`)

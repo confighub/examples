@@ -151,7 +151,7 @@ the layers you already run.
 ## Install
 
 ```bash
-cub plugin install confighub/examples@cub-flux-v0.5.1 --name flux
+cub plugin install confighub/examples@cub-flux-v0.5.2 --name flux
 cub plugin list   # flux should be listed, status ok
 ```
 
@@ -593,8 +593,8 @@ that works: the script waits, then fails and shows what the new pod said.
 `kubectl -n flux-system logs deploy/fluxbot` shows each pass. The script prints
 how to take it out again: one `kubectl delete`, and the grant.
 
-It is a step of its own on purpose, as `k8sbot.sh` is: the handover moves
-where Flux reads from and installs nothing, and a pod holding a ConfigHub
+It is a step of its own on purpose, as `cub argo`'s `argobot.sh` is: the
+handover moves where Flux reads from and installs nothing, and a pod holding a ConfigHub
 credential is a separate thing to agree to. Without it, run `cub flux status
 --watch` yourself; both record the same thing for each layer, and a reading
 either wrote is the other's to keep current.
