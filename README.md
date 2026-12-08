@@ -98,8 +98,8 @@ Some other examples
   [cub-manage](https://github.com/confighub/cub-manage), a `cub` plugin with one command group each for
   namespaces, RBAC, NetworkPolicy, workload readiness, scheduling, autoscaling,
   and observability (it replaces the separate `*-manager` tools that used to be
-  here), and [`eks-manager`](./eks-manager/README.md) (AWS EKS clusters as
-  Crossplane managed resources)
+  here), and [cub-eks-cp](https://github.com/confighub/cub-eks-cp), a `cub`
+  plugin that manages AWS EKS clusters as Crossplane managed resources
 - Platform view builders — read the config data in a Space and project it into a
   different platform representation:
   [`k8s-to-score`](./k8s-to-score/README.md) reads the Kubernetes resources in a
