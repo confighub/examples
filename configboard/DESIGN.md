@@ -570,7 +570,7 @@ Skew reads; recording Triggers and Filters are created from their own dialogs.
 Target binding) so the user knows whether it has enough shape to be interesting.
 
 For a populated org, compose existing examples: `promotion-demo-data` (multi-app,
-multi-environment clone chains → velocity and skew panels), `eks-manager` (Crossplane MRs →
+multi-environment clone chains → velocity and skew panels), [cub-eks-cp](https://github.com/confighub/cub-eks-cp) (Crossplane MRs →
 cloud-footprint panels), `global-app-layer/realistic-app` (multi-component). If the org
 is empty, `preflight.sh` says so and names them rather than leaving the dashboards to
 render empty.
