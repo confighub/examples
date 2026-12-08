@@ -344,7 +344,7 @@
       }
     },
     "kubara-kind-lab": {
-      "source_revision": "62afd6a7ef95e854b5d1cbb3834843c0a2911d67",
+      "source_revision": "8557826bf5e742a67fdcdbd8f7493cb4a8ea5092",
       "working_directory": "a new empty directory",
       "commands": [
         {
@@ -368,8 +368,7 @@
           "command": "(cd platform && kubara --work-dir . --config-file config.yaml --env-file .env generate --helm)",
           "exit_code": 0,
           "kubara_versions": [
-            "v0.15.0",
-            "v0.16.0"
+            "v0.15.0"
           ],
           "output_projection": {
             "result": "All files generated successfully."
@@ -404,15 +403,14 @@
             "last_line": "Offline: no account, no cluster, nothing changed.",
             "plan_sha256": "sha256:789b7b3d8b65d124e0ae0f85dd75a13aa350792ff973ce95e9244266864df84c",
             "same_plan_on_kubara": [
-              "v0.15.0",
-              "v0.16.0"
+              "v0.15.0"
             ]
           }
         }
       ],
       "tested_tool_versions": {
-        "cub": "v0.8.0",
-        "cub-kubara": "0.3.0",
+        "cub": "v0.11.33",
+        "cub-kubara": "0.6.0",
         "kubara": "v0.15.0"
       }
     }
