@@ -63,7 +63,7 @@ func TestScriptsGiveTheDescriptionsAgentsMustGive(t *testing.T) {
 	if len(dirs) == 0 {
 		t.Skip("examples not present")
 	}
-	scripts := map[string]string{"argobot.sh": ArgobotScript("argo")}
+	scripts := map[string]string{"k8sbot.sh": K8sbotScript("argo")}
 	for _, d := range dirs {
 		if _, err := os.Stat(d); err != nil {
 			continue

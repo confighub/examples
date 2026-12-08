@@ -14,7 +14,7 @@ import (
 )
 
 // WriteApply writes the files apply.sh reads, apply.sh, handover.sh,
-// move-applications.sh and argobot.sh. It
+// move-applications.sh and k8sbot.sh. It
 // runs nothing and touches nothing outside dir.
 func WriteApply(p *Plan, prefix, dir string) (string, error) {
 	if len(p.Problems) > 0 {
@@ -92,7 +92,7 @@ func WriteApply(p *Plan, prefix, dir string) (string, error) {
 		outFile{"apply.sh", []byte(ApplyScript(p, prefix, repoRel)), 0o755},
 		outFile{"handover.sh", []byte(HandoverScript(p, prefix, repoRel)), 0o755},
 		outFile{"cleanup.sh", []byte(CleanupScript(p, prefix)), 0o755},
-		outFile{"argobot.sh", []byte(ArgobotScript(prefix)), 0o755},
+		outFile{"k8sbot.sh", []byte(K8sbotScript(prefix)), 0o755},
 		outFile{".gitignore", []byte("render/\n"), 0o644},
 	)
 	if s := MoveScript(p, prefix); s != "" {

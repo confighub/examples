@@ -3,6 +3,42 @@
 Each release is tagged `cub-argo-v<version>` in confighub/examples and installs
 with `cub plugin install confighub/examples@cub-argo-v<version> --name argo`.
 
+## 0.5.0, 2026-12-08
+
+**k8sbot replaces argobot.** argobot is k8sbot's name before its v0.2.0, and
+its image gets no new releases. `cub argo apply` now writes `k8sbot.sh` in
+place of `argobot.sh`; it installs k8sbot v0.2.14. If you ran `argobot.sh`,
+upgrade and run `k8sbot.sh` once:
+
+```bash
+cub plugin upgrade argo@cub-argo-v0.5.0
+cub argo apply <your inputs> --out <dir>
+ARGOCD_CONTEXT=<context> CONFIGHUB_URL=<ConfigHub URL> bash <dir>/k8sbot.sh
+```
+
+Once k8sbot is running, `k8sbot.sh` removes the argobot an earlier `cub argo`
+installed for these Targets: its Namespace, its RBAC, its Channel
+`<prefix>-targets/argobot` and its keys. k8sbot does the same work under its
+new name, on the Channel `<prefix>-targets/k8sbot`.
+
+What changed:
+
+- **k8sbot, from its own release.** `k8sbot.sh` applies k8sbot's manifest at
+  the release it pins, with this estate's settings put in first, so a run
+  that changes nothing leaves k8sbot running. `K8SBOT_VERSION` picks another
+  release; `ARGOBOT_VERSION` is no longer read. k8sbot stores no facts about
+  the cluster on a Target, since this Argo CD deploys to many.
+- **It takes over nothing that is not its own.** `cub cluster attach` installs
+  ConfigHub's own k8sbot in the same `k8sbot` Namespace. `k8sbot.sh` tells a
+  bot is this estate's by the Channel it listens on: a k8sbot on any other
+  Channel stops it before it changes anything, and an argobot on any other
+  Channel stays.
+- **`cleanup.sh` removes k8sbot too.** It signs in as the service account
+  cleanup deletes, so it could no longer work. With `ARGOCD_CONTEXT`, cleanup
+  removes this estate's k8sbot and its RBAC, and leaves any other.
+- Help, guides and the scripts' messages say k8sbot. `cub argo status`, the
+  route without a bot, is unchanged.
+
 ## 0.4.2, 2026-12-07
 
 **Upgrade now if you use hub.confighub.com, or any ConfigHub from v0.10 on.**

@@ -19,10 +19,10 @@ anything, and the first two commands change nothing at all.
   configuration you review, not objects on a cluster. A plain Application reads
   its variant too: a child of an app of apps through its Unit, one applied by
   hand patched in place.
-- **ConfigHub knows what is running.** argobot, beside Argo CD, records each
+- **ConfigHub knows what is running.** k8sbot, beside Argo CD, records each
   Application's live state — sync, health, operation — on the release it
   synced. It also makes each published release land at once, where otherwise a
-  release waits for Argo's own poll. Where argobot is not running, `cub argo status --watch
+  release waits for Argo's own poll. Where k8sbot is not running, `cub argo status --watch
   --hard-refresh` writes the same live status and makes releases land.
 - **Nothing is recreated.** Every Application keeps its name and its UID, and so
   does every workload. Every step that touches a cluster checks that first and
@@ -41,7 +41,7 @@ flowchart LR
     s --> a1["dev-1-apptique"]
     s --> a2["staging-1-apptique"]
     s --> a3["prod-1-apptique"]
-    ab["argobot"]
+    ab["k8sbot"]
   end
   cs ==>|"root and storefront read"| r
   v1 ==> a1
@@ -141,7 +141,7 @@ What is added to the cluster Argo CD runs on: one repo-creds Secret, so Argo
 can read the gateway; on each Application `move-applications.sh` moves, the
 sync option `Prune=false` and an annotation naming its Space (and
 `Replace=true`, for the move only); an annotation on each retired
-ApplicationSet saying so; and argobot, if you install it. Argo CD itself, its projects' other settings and every destination cluster
+ApplicationSet saying so; and k8sbot, if you install it. Argo CD itself, its projects' other settings and every destination cluster
 are left as they are.
 
 **The way back is the same edit in reverse.** Each script records every source
@@ -154,7 +154,7 @@ cluster that has none. Repointing is for the Applications you already run.
 ## Install
 
 ```bash
-cub plugin install confighub/examples@cub-argo-v0.4.2 --name argo
+cub plugin install confighub/examples@cub-argo-v0.5.0 --name argo
 cub plugin list   # argo should be listed, status ok
 ```
 
@@ -176,7 +176,7 @@ What each step needs:
 | `cub argo plan`, `cub argo apply` | the plugin. No account, no cluster |
 | `apply.sh` | `cub auth login`, and `kustomize` on your PATH |
 | `handover.sh`, `move-applications.sh` | `kubectl` access to the cluster Argo CD runs on, and to each cluster it deploys to; Argo CD v3.1 or newer; an `oci://<gateway>/**` entry in each AppProject's `sourceRepos`, committed to Git (`handover.sh` stops and says so until it is) |
-| `argobot.sh` | the same, and ConfigHub's address as that cluster reaches it |
+| `k8sbot.sh` | the same, and ConfigHub's address as that cluster reaches it |
 
 ## The whole journey on one page
 
@@ -191,8 +191,8 @@ Run from the root of the repository Argo CD syncs. Each script is written by
 | 4 | `ARGOCD_CONTEXT=<context> DEST_CONTEXT_<cluster>=<context> CONFIGHUB_OCI=<gateway> bash onboard/handover.sh` | points `root` at ConfigHub, prints the reviewed edit that does the same for each app of apps, then checks every Application's release against what Argo owns on its cluster — before any workload's source moves, then points each plain Application at its Space: one applied by hand itself, a child of an app of apps through the printed Unit edit ([3](#3-hand-the-estate-over)) | yes | printed when it stops, and at the end |
 | 5 | retire each ApplicationSet, as the "Retire each ApplicationSet" step of `handover.sh` prints | a reviewed edit to its Unit, so it generates nothing more ([why](#applicationsets-are-retired-not-repointed)) | yes | restore the Unit's earlier revision |
 | 6 | `ARGOCD_CONTEXT=<context> CONFIGHUB_OCI=<gateway> bash onboard/move-applications.sh canary`, then `secondary`, then `primary` | each generated Application becomes a Unit reading its own Space, one stage at a time ([more](#each-application-becomes-a-unit)) | yes | printed when it stops, and at the end |
-| 7 | `ARGOCD_CONTEXT=<context> CONFIGHUB_URL=<ConfigHub address> bash onboard/argobot.sh` | runs argobot: live status comes back ([more](#a-published-release-does-not-arrive-on-its-own)) | installs argobot, creates its Channel, and grants its service account `EditChildren` on each Target | `kubectl delete -f https://raw.githubusercontent.com/confighub/argobot/v0.2.3/manifests/argobot.yaml` |
-| 7, without argobot | `cub argo status . clusters.json --stage-label rollout-phase --stages canary,secondary,primary --kube-context <context> --watch --hard-refresh` | writes the same live status from where you run it, and asks Argo to read each new release ([more](#what-confighub-hears-back-live-status)) | only the refresh annotation | stop it |
+| 7 | `ARGOCD_CONTEXT=<context> CONFIGHUB_URL=<ConfigHub address> bash onboard/k8sbot.sh` | runs k8sbot: live status comes back ([more](#a-published-release-does-not-arrive-on-its-own)) | installs k8sbot, creates its Channel, and grants its service account `EditChildren` on each Target | `kubectl delete -f https://raw.githubusercontent.com/confighub/k8sbot/v0.2.3/manifests/k8sbot.yaml` |
+| 7, without k8sbot | `cub argo status . clusters.json --stage-label rollout-phase --stages canary,secondary,primary --kube-context <context> --watch --hard-refresh` | writes the same live status from where you run it, and asks Argo to read each new release ([more](#what-confighub-hears-back-live-status)) | only the refresh annotation | stop it |
 | out | `ARGOCD_CONTEXT=<context> bash onboard/cleanup.sh` | once every source is back on Git: removes what `apply.sh` made and the gateway credential. It refuses, naming them, while any Application still reads ConfigHub | removes the credential | nothing to undo |
 
 `clusters.json` is your cluster Secrets, exported without their credentials:
@@ -215,7 +215,7 @@ flowchart LR
   p["cub argo plan<br/>offline, no account"] --> a["apply.sh<br/>fills ConfigHub<br/>no cluster touched"]
   a --> h["handover.sh<br/>moves root and each app of apps"]
   h --> m["move-applications.sh<br/>each generated Application<br/>becomes a Unit, stage by stage"]
-  m --> ab["argobot.sh<br/>status back, releases land"]
+  m --> ab["k8sbot.sh<br/>status back, releases land"]
   a -.->|"cleanup.sh<br/>takes it back out"| p
 ```
 
@@ -294,7 +294,7 @@ logged in and `kustomize` is present, then:
    named for it, plus `argocd` for the cluster Argo runs on. The service
    account has no organization role; it is granted `View`, `ViewChildren` and
    `EditChildren` on each Target, which is what lets Argo CD pull releases with
-   a token of it and argobot record their live status as it.
+   a token of it and k8sbot record their live status as it.
 2. Stores each app of apps' children as Units — your `AppProject`,
    `ApplicationSet` and child `Application` manifests, copied byte for byte, so
    reviewing what ConfigHub holds is reviewing what Argo reads today.
@@ -920,11 +920,11 @@ flowchart LR
   a --> c["the cluster"]
 ```
 
-**[argobot](https://github.com/confighub/argobot) does this for you, and reports
-back.** `argobot.sh` runs it beside Argo CD as the service account the Targets
-grant, `<prefix>-delivery`, with a key of it in argobot's Secret, so it acts for
+**[k8sbot](https://github.com/confighub/k8sbot) does this for you, and reports
+back.** `k8sbot.sh` runs it beside Argo CD as the service account the Targets
+grant, `<prefix>-delivery`, with a key of it in k8sbot's Secret, so it acts for
 exactly these Targets. It hears of each release on the Channel
-`<prefix>-targets/argobot`, which `argobot.sh` creates and lets the service
+`<prefix>-targets/k8sbot`, which `k8sbot.sh` creates and lets the service
 account claim:
 
 - on each `release.published` it hard-refreshes the Applications reading that
@@ -934,16 +934,26 @@ account claim:
   read.
 
 Both find an Application by the Space its source reads, since a moved estate
-keeps Argo's names (`dev-1-apptique` reads `argo-apptique-dev-1`). `argobot.sh`
-installs argobot v0.2.3; `ARGOBOT_VERSION` installs another release, which has
-to be 0.2 or later, since an earlier one cannot run as a service account.
+keeps Argo's names (`dev-1-apptique` reads `argo-apptique-dev-1`). `k8sbot.sh`
+installs k8sbot v0.2.14; `K8SBOT_VERSION` installs another release. It stores
+no facts about the cluster on a Target, since this Argo CD deploys to many.
 
-`argobot.sh` is a step of its own on purpose. The handover moves where Argo CD
-reads from and installs nothing; argobot is a workload that runs on your
+**k8sbot was called argobot,** until its v0.2.0. `cub argo` 0.4.2 and earlier
+wrote `argobot.sh`, which installed argobot v0.2.3, whose image gets no new
+releases. Run `k8sbot.sh` on such an estate and, once k8sbot is running, it
+removes that argobot: its Namespace, its RBAC, its Channel
+`<prefix>-targets/argobot` and its keys. It decides an argobot or a k8sbot is
+this estate's by the Channel it listens on, so it leaves alone one listening
+on any other, such as the k8sbot `cub cluster attach` installs in the same
+`k8sbot` Namespace; if that one is there, `k8sbot.sh` stops and changes
+nothing.
+
+`k8sbot.sh` is a step of its own on purpose. The handover moves where Argo CD
+reads from and installs nothing; k8sbot is a workload that runs on your
 cluster with a ConfigHub credential, which is a separate thing to agree to. An
 estate can stop after the handover and report with `cub argo status` instead.
 
-**Run live on 2026-09-30,** argobot built with #14, against the estate above:
+**Run live on 2026-09-30,** under its earlier name, argobot, built with #14, against the estate above:
 it wrote live status for all eight Applications; a change released to canary
 reached `dev-1` in 2 seconds, and to `staging-1` in 2 more once promoted and
 approved, against the 90 seconds and more above. With three Targets it also
@@ -952,7 +962,7 @@ hour, when its polls collided; that is confighub/argobot#15. In a cluster its
 Deployment restarts it, and a missed refresh costs only immediacy. The run log:
 [runs/2026-09-30-delivery-objects-argobot-and-a-join.md](runs/2026-09-30-delivery-objects-argobot-and-a-join.md).
 
-**Without argobot, `cub argo status` does both,** from wherever you run it, as
+**Without k8sbot, `cub argo status` does both,** from wherever you run it, as
 the cub user you run it as: it asks Argo for that hard refresh once per release,
 and writes the same live status.
 
@@ -969,8 +979,8 @@ ConfigHub learns what a cluster runs from the live status on each Release:
 what the tool deploying that release says about it running. Its Healthy gate
 reads the newest published release of a Space and nothing else, so a release
 no tool has reported on is not healthy, however the one before it was. Its
-change orders advance on it, and its UI shows it. argobot records it where it
-runs. Without argobot, `cub argo status` records it, in the same words, from
+change orders advance on it, and its UI shows it. k8sbot records it where it
+runs. Without k8sbot, `cub argo status` records it, in the same words, from
 each Application that reads its Space.
 
 This is how ConfigHub v0.8.2 and newer work. Before that, live status was one
@@ -991,7 +1001,7 @@ not reported, and one that has gone back to Git has its old reading replaced by
 one that closes the gate. A read that fails writes nothing. It writes only when
 a reading changes, or when the one the release holds is older than `--refresh`
 (10 minutes), which shows the reporter is alive. A reading another reporter
-wrote, argobot say, is left alone while it is fresh or says the same: argobot
+wrote, k8sbot say, is left alone while it is fresh or says the same: k8sbot
 writes only when something changes, so an old reading of its is not a stopped
 reporter. A passing reading of its own that is no longer true, because Argo
 now reports another release or none, is withdrawn from the newest release.
@@ -1175,7 +1185,7 @@ and that a second release does not arrive without a hard refresh.
 Applications that were syncing from Git, including ones an ApplicationSet
 generated. See "Run against a live estate on three clusters" above. And on
 2026-09-30, `move-applications.sh` through three stages, its way back, a
-cluster joining after the retirement, and argobot refreshing and reporting
+cluster joining after the retirement, and argobot (k8sbot now) refreshing and reporting
 status: see "Each Application becomes a Unit", "A published release does not
 arrive on its own" and "When a cluster joins".
 

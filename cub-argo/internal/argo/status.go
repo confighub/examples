@@ -15,8 +15,8 @@ import (
 // recorded on the Release: what the tool deploying that Release says about it
 // running. ConfigHub's Healthy gate reads the newest published Release of a
 // Space and nothing else, so a Release no tool has reported on is not healthy,
-// however the one before it was. On a cluster `cub cluster up` made, argobot
-// records it. An estate onboarded here may run no argobot, and without this
+// however the one before it was. On a cluster `cub cluster up` made, k8sbot
+// records it. An estate onboarded here may run no k8sbot, and without this
 // nothing would record it: the gate, the change order stages and the UI would
 // have nothing to read.
 //
@@ -448,8 +448,8 @@ type Outcome struct {
 // sign this reporter is still running, so an unchanged reading is written
 // again now and then.
 //
-// A reading another reporter wrote, argobot say, is left alone while it is
-// fresher than refresh, and for as long as it says the same: argobot writes
+// A reading another reporter wrote, k8sbot say, is left alone while it is
+// fresher than refresh, and for as long as it says the same: k8sbot writes
 // only when something changes, so an old reading of its is not a stopped
 // reporter. It is replaced only when it is both old and different.
 //
@@ -578,7 +578,7 @@ func PrintOutcomes(w io.Writer, outs []Outcome) {
 
 // Argo CD caches the digest it resolved for "latest", so a release published
 // after it is not read until something asks Argo to resolve the tag again.
-// argobot asks on every publish; an estate without argobot needs this.
+// k8sbot asks on every publish; an estate without k8sbot needs this.
 
 // HardRefreshAnnotation is Argo CD's own request to resolve the source again.
 const HardRefreshAnnotation = "argocd.argoproj.io/refresh"

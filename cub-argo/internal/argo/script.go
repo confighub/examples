@@ -20,7 +20,7 @@ import (
 // does not use.
 
 // deliveryAccount is the service account an estate delivers as: Argo CD pulls
-// its Releases with a token of it, and argobot runs as it. It holds grants on
+// its Releases with a token of it, and k8sbot runs as it. It holds grants on
 // the estate's Targets and no role in the organization.
 func deliveryAccount(prefix string) string { return prefix + "-delivery" }
 
@@ -271,9 +271,9 @@ func ApplyScript(p *Plan, prefix, repoRel string) string {
 	add(`step "1/5 One named Target per cluster, in %s"`, targets)
 	add("cub space create %s --allow-exists --quiet", targets)
 	add("# A service account with no role in the organization; Argo CD pulls with a")
-	add("# token of it, and argobot runs as it. It holds View and ViewChildren on each")
+	add("# token of it, and k8sbot runs as it. It holds View and ViewChildren on each")
 	add("# Target, to find it and pull its Releases, and EditChildren, which is what")
-	add("# lets argobot record each Release's live status.")
+	add("# lets k8sbot record each Release's live status.")
 	add("cub serviceaccount create %s --allow-exists --quiet", account)
 	grants := fmt.Sprintf("--permission View:serviceaccount:%[1]s --permission ViewChildren:serviceaccount:%[1]s --permission EditChildren:serviceaccount:%[1]s", account)
 	add("# The cluster Argo CD itself runs on: the control objects are released here.")
