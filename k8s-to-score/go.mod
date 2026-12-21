@@ -3,7 +3,7 @@ module github.com/confighub/examples/k8s-to-score
 go 1.26.3
 
 require (
-	github.com/confighub/sdk/core v0.11.41
+	github.com/confighub/sdk/core v0.11.48
 	github.com/score-spec/score-go v1.20.0
 	github.com/spf13/cobra v1.10.2
 	k8s.io/api v0.36.3
@@ -50,7 +50,7 @@ require (
 	github.com/x448/float16 v0.8.4 // indirect
 	github.com/xlab/treeprint v1.2.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.3 // indirect
-	go.yaml.in/yaml/v3 v3.0.4 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/net v0.60.0 // indirect
 	golang.org/x/sys v0.48.0 // indirect
 	golang.org/x/text v0.42.0 // indirect
