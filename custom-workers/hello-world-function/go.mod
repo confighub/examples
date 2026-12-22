@@ -3,8 +3,8 @@ module github.com/confighub/examples/custom-workers/hello-world-function
 go 1.26.0
 
 require (
-	github.com/confighub/sdk/configkit/k8skit v0.11.41
-	github.com/confighub/sdk/core v0.11.41
+	github.com/confighub/sdk/configkit/k8skit v0.11.48
+	github.com/confighub/sdk/core v0.11.48
 )
 
 require (
@@ -51,7 +51,7 @@ require (
 	github.com/wk8/go-ordered-map/v2 v2.1.8 // indirect
 	github.com/xlab/treeprint v1.2.0 // indirect
 	go.yaml.in/yaml/v2 v2.4.2 // indirect
-	go.yaml.in/yaml/v3 v3.0.3 // indirect
+	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	golang.org/x/crypto v0.57.0 // indirect
 	golang.org/x/exp v0.0.0-20240719175910-8a7402abbf56 // indirect
 	golang.org/x/net v0.60.0 // indirect
